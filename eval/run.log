@@ -39,3 +39,4 @@ Model: `gemini-3.5-flash-lite / extract_v2` · 19 requests scored · 1 failed (n
 | Average / max response time | 11.99 s / 54.94 s |
 | Average tokens in / out | 1058 / 290 |
 | Estimated cost per offer (paid tier) | $0.00104 |
+# 2 re-run alone with --ids 2 after a 503 (merged into results.json): OK

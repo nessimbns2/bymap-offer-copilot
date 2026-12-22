@@ -1,15 +1,15 @@
 {
   "model": "gemini-3.5-flash-lite / extract_v2",
   "summary": {
-    "n": 19,
+    "n": 20,
     "field_accuracy": {
       "price": 1.0,
-      "discount": 0.8947368421052632,
+      "discount": 0.9,
       "start_date": 1.0,
       "end_date": 1.0,
-      "products": 0.9473684210526315
+      "products": 0.95
     },
-    "all_fields_correct": 16,
+    "all_fields_correct": 17,
     "invented_raw": 1,
     "invented_after_guardrails": 1,
     "misleading_caught_rules": 5,
@@ -20,19 +20,14 @@
     "posts_with_unsupported_numbers": 0,
     "derja_posts_with_formal_words": 0,
     "derja_formal_words_total": 0,
-    "latency_avg_s": 11.99,
+    "latency_avg_s": 11.62,
     "latency_max_s": 54.94,
-    "cost_per_offer_usd": 0.001042,
+    "cost_per_offer_usd": 0.001046,
     "tokens_avg": [
       1058,
-      290
+      291
     ],
-    "failed_requests": [
-      {
-        "id": 2,
-        "error": "Server error '503 Service Unavailable' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'\nFor more information check: https://developer.mozilla.org"
-      }
-    ]
+    "failed_requests": []
   },
   "rows": [
     {
@@ -68,6 +63,41 @@
         "fr": "Profitez de notre offre café et croissant le matin à 3 dinars chez Café El Firma à Sidi Bouzid, valable jusqu'à vendredi. ☕",
         "ar": "عرض القهوة والكرواسون في الصباح بـ 3 دنانير في كافيه الفيرمة بسيدي بوزيد، ساري المفعول حتى يوم الجمعة. ☕",
         "derja": "عنا قهوة وكرواسون في الصباح بـ 3 دينار في Café El Firma بسيدي بوزيد، والوصول لحد يوم الجمعة. ☕"
+      }
+    },
+    {
+      "id": 2,
+      "text": "pizza thon 2 achetées 1 offerte ce weekend",
+      "ok": {
+        "price": true,
+        "discount": true,
+        "start_date": true,
+        "end_date": true,
+        "products": true
+      },
+      "got": {
+        "price": null,
+        "start_date": "2026-12-19",
+        "end_date": "2026-12-20",
+        "discount": "2 achetées 1 offerte"
+      },
+      "invented_raw": [],
+      "invented": [],
+      "flagged_rules": false,
+      "flagged_model": false,
+      "misleading_expected": false,
+      "unsupported_numbers": false,
+      "derja_formal_words": [],
+      "latency_s": 4.63,
+      "cost_usd": 0.001125,
+      "tokens": [
+        1057,
+        323
+      ],
+      "texts": {
+        "fr": "Profitez de notre offre spéciale ce weekend chez Pizzeria Ennour à Sidi Bouzid. Pour deux pizza thon achetées, une troisième vous est offerte !",
+        "ar": "استمتعوا بعرضنا الخاص في نهاية الأسبوع في بيتزا النور سيدي بوزيد. عند شراء اثنتين من بيتزا التون، تحصلون على واحدة مجاناً.",
+        "derja": "هالويكاند في Pizzeria Ennour في سيدي بوزيد، كي تشري زوز بيتزا تون تاخو وحدة بلاش. مرحبا بيكم 🍕"
       }
     },
     {
@@ -705,10 +735,5 @@
       }
     }
   ],
-  "failed": [
-    {
-      "id": 2,
-      "error": "Server error '503 Service Unavailable' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'\nFor more information check: https://developer.mozilla.org"
-    }
-  ]
+  "failed": []
 }

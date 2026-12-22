@@ -27,7 +27,7 @@ def generate(req: GenerateRequest):
     try:
         proposal = llm.propose(req)
     except Exception as e:  # model or network down: say so, never fake a proposal
-        raise HTTPException(502, f"Model unavailable: {e}") from e
+        raise HTTPException(502, f"Modèle indisponible, réessayez : {e}") from e
     proposal.record_id = store.save_draft(req.shop.model_dump(), req.text, proposal.model_dump(mode="json"))
     return proposal
 
@@ -36,11 +36,11 @@ def missing_fields(body: ApproveRequest) -> list[str]:
     o = body.offer
     missing = []
     if o.price is None and not o.discount:
-        missing.append("price or discount")
+        missing.append("prix ou remise")
     if o.start_date is None:
-        missing.append("start_date")
+        missing.append("date de début")
     if not all(body.texts.model_dump().values()):
-        missing.append("texts")
+        missing.append("textes à publier")
     return missing
 
 
@@ -48,9 +48,9 @@ def missing_fields(body: ApproveRequest) -> list[str]:
 def approve(record_id: int, body: ApproveRequest):
     rec = store.get(record_id)
     if not rec:
-        raise HTTPException(404, "Unknown offer")
+        raise HTTPException(404, "Offre inconnue")
     if rec["status"] != "draft":
-        raise HTTPException(409, "Already approved")
+        raise HTTPException(409, "Offre déjà validée")
     if missing := missing_fields(body):
         raise HTTPException(422, {"error": "fields_to_complete", "fields": missing})
     # re-check the edited version: the shop owner can type misleading words too
@@ -71,5 +71,5 @@ def history():
 def detail(record_id: int):
     rec = store.get(record_id)
     if not rec:
-        raise HTTPException(404, "Unknown offer")
+        raise HTTPException(404, "Offre inconnue")
     return rec

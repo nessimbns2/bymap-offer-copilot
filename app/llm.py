@@ -88,7 +88,7 @@ def propose(req: GenerateRequest, llm=None) -> Proposal:
     warnings += guardrails.misleading(req.text, texts, offer)
     warnings += guardrails.derja_style(texts)
     # the model's own flags are kept as hints, never as the only check
-    warnings += [Warning(code="model_flag", message=f) for f in raw.get("flags") or []]
+    warnings += [Warning(code="model_flag", message=f"Avis du modèle : {f}") for f in raw.get("flags") or []]
 
     p_in, p_out = price_per_million()
     return Proposal(

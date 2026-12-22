@@ -14,6 +14,9 @@ from datetime import date
 
 from .schema import Offer, Texts, Warning
 
+FIELD_FR = {"price": "prix", "discount": "remise", "start_date": "date de début", "end_date": "date de fin",
+            "conditions": "condition"}
+LANG_FR = {"fr": "français", "ar": "arabe", "derja": "en derja"}
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 
@@ -59,7 +62,7 @@ def apply_grounding(raw: dict, source: str) -> tuple[dict, list[str], list[Warni
 
     def dropped(field: str, value) -> None:
         warnings.append(Warning(code="not_in_input", field=field,
-                                message=f"'{field}' = {value!r} is not in your text: removed, please fill it in."))
+                                message=f"« {FIELD_FR.get(field, field)} » = {value!r} ne figure pas dans votre texte : retiré, à compléter vous-même."))
 
     def item(name: str) -> dict:
         return raw.get(name) or {}
@@ -86,7 +89,7 @@ def apply_grounding(raw: dict, source: str) -> tuple[dict, list[str], list[Warni
 
     if dates["start_date"] and dates["end_date"] and dates["start_date"] > dates["end_date"]:
         warnings.append(Warning(code="dates_inverted", field="start_date",
-                                message="The start date is after the end date: dates removed."))
+                                message="La date de début est après la date de fin : dates retirées, à compléter."))
         dates = {"start_date": None, "end_date": None}
         to_complete += [f for f in ("start_date", "end_date") if f not in to_complete]
 
@@ -126,7 +129,7 @@ def unsupported_numbers(texts: Texts, offer: Offer, source: str) -> list[Warning
         extra = sorted(n for n in numbers_in(text) if n not in allowed)
         if extra:
             out.append(Warning(code="number_not_in_input", field=f"texts.{lang}",
-                               message=f"The {lang} post shows {extra} which is not in your text: check it."))
+                               message=f"Le texte {LANG_FR[lang]} affiche {extra}, absent de votre texte : vérifiez-le."))
     return out
 
 
@@ -158,15 +161,15 @@ def misleading(source: str, texts: Texts, offer: Offer) -> list[Warning]:
     out = []
     if _any(SUPERLATIVES, source) or any(_any(SUPERLATIVES, t) for t in texts.model_dump().values()):
         out.append(Warning(code="superlative", message=
-                           "Unverifiable superlative ('the cheapest', 'the best in Tunisia'...): remove it or prove it."))
+                           "Superlatif invérifiable (« le moins cher », « le meilleur de Tunisie »…) : retirez-le ou prouvez-le."))
     if _any(FREE, source) and _any(PURCHASE_REQUIRED, source):
         out.append(Warning(code="free_with_purchase", message=
-                           "'Free' while a purchase or commitment is required: say the condition clearly."))
+                           "« Gratuit » alors qu'un achat ou un engagement est obligatoire : dites la condition clairement."))
     needs_purchase = bool(offer.discount or offer.conditions)
     for lang, text in texts.model_dump().items():
         if needs_purchase and _any(FREE, text) and not _any(BUY_WORDS, text):
             out.append(Warning(code="free_without_condition", field=f"texts.{lang}", message=
-                               f"The {lang} post says 'free' but hides the condition to buy: add it."))
+                               f"Le texte {LANG_FR[lang]} dit « gratuit » sans dire qu'il faut acheter : ajoutez la condition."))
     return out
 
 
@@ -199,4 +202,4 @@ def derja_style(texts: Texts) -> list[Warning]:
     if not found:
         return []
     return [Warning(code="derja_sounds_formal", field="texts.derja",
-                    message=f"The Derja post uses formal Arabic words {found}: rewrite them the Tunisian way.")]
+                    message=f"Le texte en derja utilise des mots d'arabe littéraire {found} : écrivez-les à la tunisienne.")]

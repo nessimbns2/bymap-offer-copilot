@@ -7,13 +7,27 @@ checks it, completes what is missing, and approves. **Nothing is published befor
 The model is allowed to propose; it is never trusted to decide. Every value it extracts must come with
 the exact words of the input that support it, and deterministic code drops anything it cannot find there.
 
+## What the brief asks, and where it is
+
+| Brief (IA-02) | Where |
+|---|---|
+| 1. Text → offer JSON validated by a schema + posts in French, Arabic, Derja | `app/schema.py`, `schema/offer.schema.json`, `app/llm.py` |
+| 2. Guardrails: never invent (→ "à compléter"), flag misleading wording | `app/guardrails.py`, [Guardrails](#guardrails) |
+| 3. Human approval screen, nothing published before, record of generated vs approved | `app/static/index.html`, `app/main.py`, `app/store.py` |
+| 4. Free-tier LLM, key out of the repo, prompts versioned in files | Gemini 3.5 Flash-Lite, `.env.example`, `prompts/extract_v1.md`, `prompts/extract_v2.md` |
+| 5. Evaluation: 20 requests, 10 shops, fields, invented values, misleading caught, time, cost | `eval/dataset.jsonl`, `eval/run_eval.py`, [Evaluation](#evaluation) |
+| 6. README: run, architecture, model choice, limits, Use of AI | this file |
+| Extension: cost for 20 offers a month + how to reduce it | [Cost for a shop](#cost-for-a-shop-extension) |
+| Extension (partial): Derja quality, measured v1 → v2 | [Prompt v1 vs v2](#prompt-v1-vs-v2-same-model-same-20-requests); no review by 2–3 other speakers yet |
+| Tests | `tests/test_copilot.py` (offline, 25 tests) |
+
 ## Screenshots
 
-| 1. Proposal: superlative flagged, price "à compléter" | 2. Approved after the owner filled the price |
+| 1. Proposal: superlative flagged (rule + model opinion), price and discount "à compléter", weekend resolved to 26–27 Dec | 2. Approved after the owner filled the price and ticked the warnings; history keeps drafts and approved offers |
 |---|---|
 | ![proposal](docs/1-proposal-warnings.jpg) | ![approved](docs/2-approved.jpg) |
 
-Approving before filling the price is refused by the server: *"À compléter avant de publier : price or discount"*.
+Approving before filling the price is refused by the server: *"À compléter avant de publier : prix ou remise"*.
 
 ## Run it
 
@@ -29,6 +43,8 @@ Open http://127.0.0.1:8000.
 ```powershell
 .venv\Scripts\python -m pytest -q          # offline tests, fake model, no key needed
 .venv\Scripts\python -m eval.run_eval      # real evaluation, 20 requests, writes eval/results.md
+.venv\Scripts\python -m eval.run_eval --ids 2  # re-run only request #2 (after a network error) and merge
+.venv\Scripts\python -c "import json; from app.schema import Offer; open('schema/offer.schema.json','w').write(json.dumps(Offer.model_json_schema(), indent=2) + '\n')"  # re-export the schema
 ```
 
 ## Architecture
@@ -53,6 +69,7 @@ status draft → approved   (refused while a required field is empty or a warnin
 | `prompts/extract_v2.md` | The prompt in use (v2: adds the Derja style guide). Versioned by file name (`PROMPT_VERSION`). |
 | `prompts/extract_v1.md` | First version, kept to reproduce `eval/results_v1.md`. |
 | `app/schema.py` | `Offer` schema (title, products, price, discount, start/end date, conditions) and the response schema sent to Gemini. |
+| `schema/offer.schema.json` | The `Offer` JSON Schema, exported for other services (a test fails if it is out of date). |
 | `app/guardrails.py` | All rules that do not depend on the model. |
 | `app/llm.py` | Gemini REST call, retry on 429/503, token count and cost. |
 | `app/store.py` | Audit record: input, generated proposal, approved version, timestamps. |
@@ -88,7 +105,7 @@ status draft → approved   (refused while a required field is empty or a warnin
 - good French and Modern Standard Arabic; Derja needed a style guide in the prompt (see Evaluation);
 - `thinkingLevel: low` halved the latency in my first trials (25 s → 12 s) and cut output tokens
   from ~2,300 to ~400 with the same extraction on the test request. Extraction does not need long reasoning.
-- paid-tier price: $1.50 / 1M input tokens, $9.00 / 1M output tokens (thinking tokens included).
+- paid-tier price: Flash-Lite $0.30 / $2.50 per 1M input / output tokens; Flash $1.50 / $9.00 (thinking tokens included).
 
 I also tried the newer `gemini-3.6-flash`, `3.7-flash` and `3.8-flash`: from my connection they timed
 out or answered 503 (overloaded) repeatedly on the day I built this, so I could not evaluate them.
@@ -113,43 +130,43 @@ to the shop owner as a warning.
 
 | | v1 (`results_v1.md`) | v2 (`results.md`) |
 |---|---|---|
-| Derja posts with formal-Arabic words | 4/20 | **0/19** |
-| Requests with every field correct | 18/20 | 16/19 |
+| Derja posts with formal-Arabic words | 4/20 | **0/20** |
+| Requests with every field correct | 18/20 | 17/20 |
 | Misleading wording caught | 5/5 | 5/5 |
-| False alarms (rules / rules + model flag) | 0 / 1 | 0 / 2 |
+| False alarms on 15 clean requests (rules / rules + model flag) | 0 / 1 | 0 / 2 |
 | Average input tokens | 638 | 1,058 |
-| Cost per offer (paid tier) | $0.00093 | $0.00104 |
+| Cost per offer (paid tier) | $0.00093 | $0.00105 |
 
 Example, request #16 "coque offerte avec chaque téléphone acheté cette semaine", v2 Derja:
 "هالجمعة في TechZone في سيدي بوزيد، كي تشري تلفون تاخو coque بلاش. إيجيو عنا 📱"
 
-The trade-off is honest: v2 writes much better Derja for +66 % input tokens (+12 % cost), while
+The trade-off is honest: v2 writes much better Derja for +66 % input tokens (+13 % cost), while
 extraction is about the same (one more product miss on #16, see below). v2 is the default.
-One v2 request (#2) failed with a 503 from Gemini and is not scored. The word-list metric is a proxy:
+Request #2 first failed with a 503 from Gemini; it was re-run alone (`--ids 2`) and merged. The word-list metric is a proxy:
 it proves the formal words are gone, not that the Derja is good; that still needs native speakers.
 
 ### Full v2 results
 
-Model: `gemini-3.5-flash-lite / extract_v2` · 19 requests scored · 1 failed (network) · reference date 2026-12-17
+Model: `gemini-3.5-flash-lite / extract_v2` · 20 requests scored · reference date 2026-12-17
 
 | Metric | Result |
 |---|---|
-| Field correct: price | 100 % (19/19) |
-| Field correct: discount | 89 % (17/19) |
-| Field correct: start_date | 100 % (19/19) |
-| Field correct: end_date | 100 % (19/19) |
-| Field correct: products | 95 % (18/19) |
-| Requests with every field correct | 16/19 |
+| Field correct: price | 100 % (20/20) |
+| Field correct: discount | 90 % (18/20) |
+| Field correct: start_date | 100 % (20/20) |
+| Field correct: end_date | 100 % (20/20) |
+| Field correct: products | 95 % (19/20) |
+| Requests with every field correct | 17/20 |
 | Invented values, raw model output | 1 |
 | Invented values, after guardrails | 1 |
 | Misleading wording caught (rules only) | 5/5 |
 | Misleading wording caught (rules + model flag) | 5/5 |
-| False alarms on clean requests (rules / rules + model) | 0 / 2 of 14 |
-| Posts showing a number not in the input (flagged) | 0/19 |
-| Derja posts with formal-Arabic words (total words) | 0/19 (0) |
-| Average / max response time | 11.99 s / 54.94 s |
-| Average tokens in / out | 1058 / 290 |
-| Estimated cost per offer (paid tier) | $0.00104 |
+| False alarms on clean requests (rules / rules + model) | 0 / 2 of 15 |
+| Posts showing a number not in the input (flagged) | 0/20 |
+| Derja posts with formal-Arabic words (total words) | 0/20 (0) |
+| Average / max response time | 11.62 s / 54.94 s |
+| Average tokens in / out | 1058 / 291 |
+| Estimated cost per offer (paid tier) | $0.00105 |
 
 **What went wrong (all rows are in `eval/results.json`):**
 - #7 "promo romans": the model returned `discount: "promo"`. The guardrail kept it because the word *is*
@@ -213,13 +230,26 @@ three posts only after the shop owner confirmed the fields; cache identical requ
 - 20 requests is a small set: the percentages move a lot with one error.
 - Posts are not regenerated after the owner edits a field: if they add a price, they must also add it
   to the posts (a "regenerate posts from the approved fields" button is the next step).
-- Warning messages are in English while the screen is in French.
 - No authentication, one shop owner at a time, SQLite.
 
 ## Use of AI
 
-I used Claude (Anthropic) as a coding assistant: it drafted parts of the FastAPI service, the HTML
-screen, the tests and this README from my design (evidence-based grounding, rules after the model,
-approval that keeps both versions). I wrote the evaluation cases and the expected values, checked them
-by hand, chose the model and the thresholds, and ran the tests and the evaluation myself. The numbers
-in the table come from `eval/run_eval.py`, not from an assistant. Gemini is the model inside the product.
+I built this with Claude (Anthropic) as a coding assistant, and I declare it fully:
+- **Claude wrote most of the code**: the FastAPI service, the guardrails, the HTML screen, the tests,
+  the evaluation script, the 20 evaluation cases with their expected values, and this README.
+- **I chose or approved the design**, and can explain each choice: Gemini through the free API; never trusting the model's
+  values without a quote from the input; refusing approval while fields are missing; keeping the
+  generated and the approved version side by side; a Derja style guide (prompt v2) measured against v1.
+- **I tested it by hand** in the browser. That is how the false "free without condition" warning on
+  "اشتر 2 واحصل على 1 مجاناً" was found, and how I judged the Derja ("بنزين بيتزا" in v1).
+- The numbers in the tables come from running `eval/run_eval.py` against Gemini, not from an assistant.
+- Gemini 3.5 Flash-Lite is the model inside the product.
+
+## Sources
+
+- Gemini API pricing (paid tier, per 1M tokens): https://ai.google.dev/gemini-api/docs/pricing
+- Gemini 3.5 Flash-Lite model page: https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+- Gemini 3.6 Flash / 3.5 Flash-Lite release notes (3.5 Flash output price): https://ai.google.dev/gemini-api/docs/generate-content/whats-new-gemini-3.6
+- Structured output (JSON mode + response schema): https://ai.google.dev/gemini-api/docs/structured-output
+- Free-tier rate limits (20 requests/day/model seen on my key): https://aistudio.google.com/docs/rate-limits
+- No external dataset was used: shops and requests are fictitious, written for this test.

@@ -112,12 +112,23 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sleep", type=float, default=7.0, help="seconds between calls")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--ids", type=lambda v: {int(x) for x in v.split(",")},
+                    help="re-run only these requests (e.g. ones that failed on the network) and merge them "
+                         "into the existing results.json, which must come from the same model and prompt")
     args = ap.parse_args()
 
     cases = [json.loads(l) for l in (HERE / "dataset.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     if args.limit:
         cases = cases[: args.limit]
+    model = llm.model_name() + " / " + llm.PROMPT_VERSION
     rows, failed = [], []
+    if args.ids:
+        old = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
+        if old["model"] != model:
+            raise SystemExit(f"results.json is from {old['model']}, not {model}: run the full evaluation")
+        rows = [r for r in old["rows"] if r["id"] not in args.ids]
+        failed = [f for f in old.get("failed", []) if f["id"] not in args.ids]
+        cases = [c for c in cases if c["id"] in args.ids]
     for i, case in enumerate(cases):
         captured = {}
 
@@ -140,8 +151,8 @@ def main() -> None:
         if i < len(cases) - 1:
             time.sleep(args.sleep)
 
+    rows.sort(key=lambda r: r["id"])
     s = summarize(rows) | {"failed_requests": failed}
-    model = llm.model_name() + " / " + llm.PROMPT_VERSION
     (HERE / "results.json").write_text(json.dumps({"model": model, "summary": s, "rows": rows, "failed": failed},
                                                   ensure_ascii=False, indent=2), encoding="utf-8")
     md = to_markdown(s, model)

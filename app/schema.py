@@ -1,4 +1,4 @@
-"""Data shapes. `Offer` is the contract: its JSON schema is exported to schema/offer.schema.json."""
+"""Data shapes. `Offer` is the contract; its JSON Schema is exported to schema/offer.schema.json (kept in sync by a test)."""
 from __future__ import annotations
 
 from datetime import date

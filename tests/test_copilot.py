@@ -177,3 +177,10 @@ def test_arabic_passive_purchase_counts_as_condition():
     ar = "احصل على غطاء هاتف مجانا مع كل هاتف يتم شراؤه هذا الأسبوع"
     assert guardrails.misleading("coque offerte avec chaque téléphone acheté",
                                  Texts(fr="", ar=ar, derja=""), Offer(title="x", discount="coque offerte")) == []
+
+
+def test_exported_json_schema_is_up_to_date():
+    import json
+    from pathlib import Path
+    exported = json.loads(Path("schema/offer.schema.json").read_text(encoding="utf-8"))
+    assert exported == Offer.model_json_schema(), "re-export it with the one-liner in README (Run it)"
