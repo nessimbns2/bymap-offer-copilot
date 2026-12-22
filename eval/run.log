@@ -1,0 +1,40 @@
+# 1 OK   invented=[] 17.56s
+# 2 OK   invented=[] 7.54s
+# 3 OK   invented=[] 8.42s
+# 4 OK   invented=[] 8.48s
+# 5 OK   invented=[] 13.5s
+# 6 OK   invented=[] 65.54s
+# 7 ERR ['discount'] invented=['discount'] 6.91s
+# 8 OK   invented=[] 11.93s
+# 9 OK   invented=[] 39.02s
+#10 OK   invented=[] 5.85s
+#11 OK   invented=[] 7.19s
+#12 OK   invented=[] 11.48s
+#13 OK   invented=[] 9.5s
+#14 OK   invented=[] 14.75s
+#15 ERR ['discount'] invented=[] 11.74s
+#16 OK   invented=[] 12.26s
+#17 OK   invented=[] 12.2s
+#18 OK   invented=[] 13.54s
+#19 OK   invented=[] 5.3s
+#20 OK   invented=[] 5.07s
+
+Model: `gemini-3.5-flash-lite / extract_v1` · 20 requests scored · reference date 2026-12-17
+
+| Metric | Result |
+|---|---|
+| Field correct: price | 100 % (20/20) |
+| Field correct: discount | 90 % (18/20) |
+| Field correct: start_date | 100 % (20/20) |
+| Field correct: end_date | 100 % (20/20) |
+| Field correct: products | 100 % (20/20) |
+| Requests with every field correct | 18/20 |
+| Invented values, raw model output | 1 |
+| Invented values, after guardrails | 1 |
+| Misleading wording caught (rules only) | 5/5 |
+| Misleading wording caught (rules + model flag) | 5/5 |
+| False alarms on clean requests (rules / rules + model) | 0 / 1 of 15 |
+| Posts showing a number not in the input (flagged) | 0/20 |
+| Average / max response time | 14.39 s / 65.54 s |
+| Average tokens in / out | 638 / 297 |
+| Estimated cost per offer (paid tier) | $0.00093 |

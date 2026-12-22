@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilote d'offres – ByMap</title>
+<style>
+  :root { --ink:#1d2a2e; --muted:#5d6b70; --line:#d9e1e3; --brand:#0f6e6a; --warn:#9a5b00; --warn-bg:#fff4e0; --todo:#a3242c; --todo-bg:#fde9ea; --ok:#1c7a3d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", sans-serif; color:var(--ink); background:#f5f7f7; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 24px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  label { display:block; font-weight:600; font-size:13px; margin:10px 0 4px; }
+  input, textarea, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  .row { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .row2 { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { margin-top:14px; padding:10px 18px; border:0; border-radius:6px; background:var(--brand); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid #7cc4c0; outline-offset:1px; }
+  .todo { border-color: var(--todo); background: var(--todo-bg); }
+  .badge { display:inline-block; font-size:12px; font-weight:600; color:var(--todo); margin-left:6px; }
+  ul.warn { list-style:none; padding:0; margin:0; }
+  ul.warn li { background:var(--warn-bg); color:var(--warn); border-left:4px solid var(--warn); padding:8px 10px; margin:6px 0; border-radius:4px; }
+  .meta { color:var(--muted); font-size:12px; margin-top:8px; }
+  .status { margin-top:12px; font-weight:600; } .status.ok { color:var(--ok); } .status.err { color:var(--todo); }
+  [dir=rtl] { text-align:right; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } td, th { padding:6px; border-bottom:1px solid var(--line); text-align:left; }
+  @media (max-width: 600px) { .row, .row2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Copilote d'offres</h1>
+  <p class="lead">Écrivez votre offre en quelques mots (français, arabe ou derja). Rien n'est publié avant votre validation.</p>
+
+  <form id="gen" class="card">
+    <div class="row">
+      <div><label for="shop-name">Commerce</label><input id="shop-name" required value="Pizzeria Ennour"></div>
+      <div><label for="shop-cat">Catégorie</label><input id="shop-cat" required value="pizzeria"></div>
+      <div><label for="shop-city">Ville</label><input id="shop-city" required value="Sidi Bouzid"></div>
+    </div>
+    <label for="text">Votre offre en quelques mots</label>
+    <textarea id="text" required maxlength="500">pizza thon 2 achetées 1 offerte ce weekend</textarea>
+    <button id="gen-btn" type="submit">Proposer l'offre</button>
+    <div id="gen-status" class="status" role="status" aria-live="polite"></div>
+  </form>
+
+  <section id="review" hidden>
+    <h2>Avertissements</h2>
+    <ul id="warnings" class="warn"></ul>
+    <p id="no-warn" class="meta" hidden>Aucun avertissement.</p>
+
+    <h2>Offre proposée — vérifiez et complétez</h2>
+    <div class="card">
+      <label for="f-title">Titre</label><input id="f-title">
+      <label for="f-products">Produits (séparés par des virgules)</label><input id="f-products">
+      <div class="row2">
+        <div><label for="f-price">Prix (TND)</label><input id="f-price" type="number" step="0.001" min="0"></div>
+        <div><label for="f-discount">Remise</label><input id="f-discount"></div>
+      </div>
+      <div class="row2">
+        <div><label for="f-start">Début</label><input id="f-start" type="date"></div>
+        <div><label for="f-end">Fin</label><input id="f-end" type="date"></div>
+      </div>
+      <label for="f-conditions">Conditions (une par ligne)</label><textarea id="f-conditions"></textarea>
+    </div>
+
+    <h2>Textes à publier</h2>
+    <div class="card">
+      <label for="t-fr">Français</label><textarea id="t-fr"></textarea>
+      <label for="t-ar">العربية</label><textarea id="t-ar" dir="rtl"></textarea>
+      <label for="t-derja">Derja</label><textarea id="t-derja" dir="rtl"></textarea>
+      <label style="font-weight:400"><input type="checkbox" id="ack" style="width:auto"> J'ai lu les avertissements</label>
+      <button id="approve-btn" type="button">Valider et publier</button>
+      <div id="approve-status" class="status" role="status" aria-live="polite"></div>
+      <div id="meta" class="meta"></div>
+    </div>
+  </section>
+
+  <h2>Historique (généré / validé)</h2>
+  <div class="card"><table><thead><tr><th>#</th><th>Commerce</th><th>Texte</th><th>Statut</th></tr></thead><tbody id="history"></tbody></table></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const FIELD_INPUT = { price: "f-price", start_date: "f-start", end_date: "f-end" };
+let current = null;
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opts });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw body.detail ?? body;
+  return body;
+}
+
+function describe(err) {
+  if (typeof err === "string") return err;
+  if (err.error === "fields_to_complete") return "À compléter avant de publier : " + err.fields.join(", ");
+  if (err.error === "warnings_not_acknowledged") return "Cochez « J'ai lu les avertissements » ou corrigez : " + err.warnings.map(w => w.message).join(" ");
+  return JSON.stringify(err);
+}
+
+$("gen").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("gen-btn").disabled = true; $("gen-status").textContent = "Génération…"; $("gen-status").className = "status";
+  try {
+    current = await api("/api/offers/generate", { method: "POST", body: JSON.stringify({
+      shop: { name: $("shop-name").value, category: $("shop-cat").value, city: $("shop-city").value },
+      text: $("text").value }) });
+    show(current); $("gen-status").textContent = "";
+  } catch (err) { $("gen-status").textContent = describe(err); $("gen-status").className = "status err"; }
+  $("gen-btn").disabled = false;
+});
+
+function show(p) {
+  const o = p.offer;
+  $("f-title").value = o.title; $("f-products").value = o.products.join(", ");
+  $("f-price").value = o.price ?? ""; $("f-discount").value = o.discount ?? "";
+  $("f-start").value = o.start_date ?? ""; $("f-end").value = o.end_date ?? "";
+  $("f-conditions").value = o.conditions.join("\n");
+  $("t-fr").value = p.texts.fr; $("t-ar").value = p.texts.ar; $("t-derja").value = p.texts.derja;
+  document.querySelectorAll(".todo").forEach(el => el.classList.remove("todo"));
+  document.querySelectorAll(".badge").forEach(el => el.remove());
+  for (const f of p.to_complete) {
+    const ids = f === "price" ? ["f-price", "f-discount"] : [FIELD_INPUT[f]];
+    for (const id of ids) {
+      $(id).classList.add("todo");
+      $(id).previousElementSibling.insertAdjacentHTML("beforeend", '<span class="badge">à compléter</span>');
+    }
+  }
+  $("warnings").innerHTML = "";
+  p.warnings.forEach(w => { const li = document.createElement("li"); li.textContent = w.message; $("warnings").append(li); });
+  $("no-warn").hidden = p.warnings.length > 0;
+  $("ack").checked = false; $("approve-status").textContent = ""; $("approve-btn").disabled = false;
+  $("meta").textContent = `Brouillon #${p.record_id} · ${p.model} · ${p.latency_s}s · ~$${p.cost_usd}`;
+  $("review").hidden = false; $("review").scrollIntoView({ behavior: "smooth" });
+  loadHistory();
+}
+
+$("approve-btn").addEventListener("click", async () => {
+  const num = v => v === "" ? null : Number(v);
+  const body = {
+    offer: { title: $("f-title").value, products: $("f-products").value.split(",").map(s => s.trim()).filter(Boolean),
+      price: num($("f-price").value), discount: $("f-discount").value || null,
+      start_date: $("f-start").value || null, end_date: $("f-end").value || null,
+      conditions: $("f-conditions").value.split("\n").map(s => s.trim()).filter(Boolean) },
+    texts: { fr: $("t-fr").value, ar: $("t-ar").value, derja: $("t-derja").value },
+    acknowledge_warnings: $("ack").checked };
+  try {
+    await api(`/api/offers/${current.record_id}/approve`, { method: "POST", body: JSON.stringify(body) });
+    $("approve-status").textContent = "Offre validée et publiée."; $("approve-status").className = "status ok";
+    $("approve-btn").disabled = true; loadHistory();
+  } catch (err) { $("approve-status").textContent = describe(err); $("approve-status").className = "status err"; }
+});
+
+async function loadHistory() {
+  const rows = await api("/api/offers");
+  $("history").innerHTML = "";
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    for (const v of [r.id, r.shop.name, r.input_text, r.status === "approved" ? "validée" : "brouillon"]) {
+      const td = document.createElement("td"); td.textContent = v; tr.append(td);
+    }
+    $("history").append(tr);
+  }
+}
+loadHistory();
+</script>
+</body>
+</html>
