@@ -167,3 +167,35 @@ def misleading(source: str, texts: Texts, offer: Offer) -> list[Warning]:
             out.append(Warning(code="free_without_condition", field=f"texts.{lang}", message=
                                f"The {lang} post says 'free' but hides the condition to buy: add it."))
     return out
+
+
+# Formal (MSA) words a Tunisian would not write in a Derja post. Normalized: hamza/alef variants folded.
+MSA_IN_DERJA = ["الذي", "التي", "سوف", "لدينا", "استمتعوا", "استمتع", "تمتعوا", "يوجد", "الان",
+                "مجانا", "نحن", "ايضا", "لكم", "حيث", "ذلك", "عرض خاص", "احصلوا", "احصل"]
+
+
+def _fold_arabic(text: str) -> str:
+    text = re.sub("[إأآا]", "ا", text)
+    text = re.sub("[\u064B-\u0652]", "", text)  # tashkeel
+    return text.replace("ى", "ي").replace("ة", "ه")
+
+
+def msa_words_in_derja(derja: str) -> list[str]:
+    words = re.findall(r"[\u0600-\u06FF]+", _fold_arabic(derja))
+    text = " " + " ".join(words) + " "
+    words = set(words)
+    # "هذا/هذه" before a noun ("هذا العرض") is formal; after it ("العرض هذا") is everyday Tunisian.
+    found = [m.group(0).split()[0] for m in re.finditer(r"(?<!\S)(?:هذا|هذه|بهذا|بهذه) ال\S+", text)]
+    for w in MSA_IN_DERJA:
+        fw = _fold_arabic(w)
+        if (" " in fw and f" {fw} " in text) or fw in words:
+            found.append(w)
+    return found
+
+
+def derja_style(texts: Texts) -> list[Warning]:
+    found = msa_words_in_derja(texts.derja)
+    if not found:
+        return []
+    return [Warning(code="derja_sounds_formal", field="texts.derja",
+                    message=f"The Derja post uses formal Arabic words {found}: rewrite them the Tunisian way.")]

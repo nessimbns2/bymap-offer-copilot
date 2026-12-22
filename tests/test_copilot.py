@@ -148,3 +148,18 @@ def test_model_failure_returns_502_not_a_fake_offer(client, monkeypatch):
     monkeypatch.setattr(llm, "call_gemini", boom)
     r = client.post("/api/offers/generate", json={"shop": SHOP, "text": "x"})
     assert r.status_code == 502
+
+
+def test_formal_arabic_in_derja_flagged():
+    w = guardrails.derja_style(Texts(fr="", ar="", derja="استمتعوا بهذا العرض، سندويتش مجاناً"))
+    assert w and w[0].code == "derja_sounds_formal"
+    assert set(guardrails.msa_words_in_derja("استمتعوا بهذا العرض، سندويتش مجاناً")) >= {"استمتعوا", "مجانا"}
+
+
+def test_natural_derja_not_flagged():
+    assert guardrails.derja_style(Texts(fr="", ar="", derja="هالويكاند كي تشري زوز بيتزا تاخو وحدة بلاش")) == []
+
+
+def test_hadha_after_noun_is_derja_before_noun_is_formal():
+    assert guardrails.msa_words_in_derja("العرض هذا للطلبة برك") == []
+    assert guardrails.msa_words_in_derja("هذا الويكاند بيتزا تون") == ["هذا"]

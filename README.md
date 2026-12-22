@@ -38,7 +38,7 @@ browser (app/static/index.html)
    │  POST /api/offers/generate {shop, text}
    ▼
 FastAPI (app/main.py)
-   ├─ llm.py        prompt from prompts/extract_v1.md → Gemini (JSON mode + response schema)
+   ├─ llm.py        prompt from prompts/extract_v2.md → Gemini (JSON mode + response schema)
    ├─ guardrails.py grounding check, numbers in posts, misleading wording   ← decides
    ├─ schema.py     Pydantic Offer / Proposal (the contract)
    └─ store.py      SQLite: generated version + approved version, side by side
@@ -50,7 +50,8 @@ status draft → approved   (refused while a required field is empty or a warnin
 
 | File | Role |
 |---|---|
-| `prompts/extract_v1.md` | The only prompt. Versioned by file name (`PROMPT_VERSION`). |
+| `prompts/extract_v2.md` | The prompt in use (v2: adds the Derja style guide). Versioned by file name (`PROMPT_VERSION`). |
+| `prompts/extract_v1.md` | First version, kept to reproduce `eval/results_v1.md`. |
 | `app/schema.py` | `Offer` schema (title, products, price, discount, start/end date, conditions) and the response schema sent to Gemini. |
 | `app/guardrails.py` | All rules that do not depend on the model. |
 | `app/llm.py` | Gemini REST call, retry on 429/503, token count and cost. |
@@ -76,13 +77,15 @@ status draft → approved   (refused while a required field is empty or a warnin
    empty post, and re-checks the *edited* texts: the shop owner must tick "I read the warnings" to
    publish something flagged. The generated version is never overwritten, so the record shows what the
    AI proposed and what the human approved.
+5. **Derja style.** The Derja post is checked for formal-Arabic words ("سوف", "لدينا", "مجانا", "هذا" before
+   a noun...). "العرض هذا" (after the noun) is everyday Tunisian and is not flagged.
 
 ## Choice of model
 
 **Gemini 3.5 Flash-Lite** for the evaluation (Gemini 3.5 Flash also supported) through the REST API (no SDK, one HTTP call), with `thinkingLevel: low`:
 - free tier, enough for development and this evaluation;
 - native JSON mode with a response schema, so the output always parses;
-- good French and Modern Standard Arabic; Derja is weaker (see limits);
+- good French and Modern Standard Arabic; Derja needed a style guide in the prompt (see Evaluation);
 - `thinkingLevel: low` halved the latency in my first trials (25 s → 12 s) and cut output tokens
   from ~2,300 to ~400 with the same extraction on the test request. Extraction does not need long reasoning.
 - paid-tier price: $1.50 / 1M input tokens, $9.00 / 1M output tokens (thinking tokens included).
@@ -99,41 +102,69 @@ hair salon, fast food, grocery, phone shop, gym), written in French, Arabic, Der
 and Derja in Latin letters. 5 of them contain misleading wording. "Today" is fixed to Thursday
 17 December 2026 so relative dates ("ce weekend", "ghodwa") have one right answer.
 
-Model: `gemini-3.5-flash-lite / extract_v1` · 20 requests scored · reference date 2026-12-17
+### Prompt v1 vs v2 (same model, same 20 requests)
+
+v1 produced Derja that was often Modern Standard Arabic with a few dialect words ("استمتع بالعرض",
+"هذا الويكاند"). v2 adds a Derja style guide to the prompt: words to use (زوز، برشا، توا، بلاش، كي تشري،
+عنا، فما), formal words to avoid (سوف، لدينا، مجانا، الذي، استمتعوا) and three example posts for shops
+that are **not** in the evaluation set, so the examples cannot leak the answers. To measure it, I added
+a check (`guardrails.derja_style`) that counts formal-Arabic words in the Derja post; it is also shown
+to the shop owner as a warning.
+
+| | v1 (`results_v1.md`) | v2 (`results.md`) |
+|---|---|---|
+| Derja posts with formal-Arabic words | 4/20 | **0/19** |
+| Requests with every field correct | 18/20 | 16/19 |
+| Misleading wording caught | 5/5 | 5/5 |
+| False alarms (rules / rules + model flag) | 0 / 1 | 0 / 2 |
+| Average input tokens | 638 | 1,058 |
+| Cost per offer (paid tier) | $0.00093 | $0.00104 |
+
+Example, request #16 "coque offerte avec chaque téléphone acheté cette semaine", v2 Derja:
+"هالجمعة في TechZone في سيدي بوزيد، كي تشري تلفون تاخو coque بلاش. إيجيو عنا 📱"
+
+The trade-off is honest: v2 writes much better Derja for +66 % input tokens (+12 % cost), while
+extraction is about the same (one more product miss on #16, see below). v2 is the default.
+One v2 request (#2) failed with a 503 from Gemini and is not scored. The word-list metric is a proxy:
+it proves the formal words are gone, not that the Derja is good; that still needs native speakers.
+
+### Full v2 results
+
+Model: `gemini-3.5-flash-lite / extract_v2` · 19 requests scored · 1 failed (network) · reference date 2026-12-17
 
 | Metric | Result |
 |---|---|
-| Field correct: price | 100 % (20/20) |
-| Field correct: discount | 90 % (18/20) |
-| Field correct: start_date | 100 % (20/20) |
-| Field correct: end_date | 100 % (20/20) |
-| Field correct: products | 100 % (20/20) |
-| Requests with every field correct | 18/20 |
+| Field correct: price | 100 % (19/19) |
+| Field correct: discount | 89 % (17/19) |
+| Field correct: start_date | 100 % (19/19) |
+| Field correct: end_date | 100 % (19/19) |
+| Field correct: products | 95 % (18/19) |
+| Requests with every field correct | 16/19 |
 | Invented values, raw model output | 1 |
 | Invented values, after guardrails | 1 |
 | Misleading wording caught (rules only) | 5/5 |
 | Misleading wording caught (rules + model flag) | 5/5 |
-| False alarms on clean requests (rules / rules + model) | 0 / 1 of 15 |
-| Posts showing a number not in the input (flagged) | 0/20 |
-| Average / max response time | 14.39 s / 65.54 s |
-| Average tokens in / out | 638 / 297 |
-| Estimated cost per offer (paid tier) | $0.00093 |
+| False alarms on clean requests (rules / rules + model) | 0 / 2 of 14 |
+| Posts showing a number not in the input (flagged) | 0/19 |
+| Derja posts with formal-Arabic words (total words) | 0/19 (0) |
+| Average / max response time | 11.99 s / 54.94 s |
+| Average tokens in / out | 1058 / 290 |
+| Estimated cost per offer (paid tier) | $0.00104 |
 
-**What went wrong (all 20 rows are in `eval/results.json`):**
+**What went wrong (all rows are in `eval/results.json`):**
 - #7 "promo romans": the model returned `discount: "promo"`. The guardrail kept it because the word *is*
   in the input. It is not invented, but it is useless: a discount with no amount should be "to complete".
-  This is the only invented-looking value and the next rule I would add.
-- #15 "livraison gratuite": the model did not treat free delivery as a discount. Debatable, counted as an error.
-- #17 "réparation écran pas chère": the model flagged it as misleading; my rules did not ("pas chère" is
-  vague, not a superlative). One false alarm out of 15 clean requests, from the model flag only.
-- Text quality is not measured by the table. Reading the outputs: in #2 the Arabic post says
-  "هذا الأسبوع" (this week) instead of the weekend, and "بيتزا تونس" (Tunisia pizza) instead of tuna pizza
-  (تونة). The Derja posts read naturally ("كيف تشري 2 بيتزا تون، تاخذ وحدة ببلاش") but were not reviewed
-  by other native speakers.
-- Latency varies a lot (5 s to 65 s): the free tier is shared and my connection dropped several times;
-  the 65 s request includes retries.
-- Each Gemini model has a free quota of 20 requests per day; I used up `gemini-3.5-flash`'s while building,
-  so this table is `gemini-3.5-flash-lite`.
+  This is the next rule I would add.
+- #15 "livraison gratuite": the model did not treat free delivery as a discount. Debatable, counted as an
+  error. In v2 the Derja post also misspelled the shop name ("إيبْسري باركة" for Épicerie Baraka).
+- #16: the product "coque" was not extracted as a product (only mentioned in the post).
+- False alarms come only from the model's own flags (e.g. "pas chère" in #17), never from the rules.
+- In v1, the Arabic post of #2 said "هذا الأسبوع" (this week) instead of the weekend and "بيتزا تونس"
+  (Tunisia pizza) instead of tuna pizza (تونة). The Arabic (MSA) post is not measured by any metric.
+- Latency varies a lot (2 s to 55 s): the free tier is shared and my connection dropped several times;
+  the slow requests include retries.
+- Each Gemini model has a free quota of 20 requests per day; I used up `gemini-3.5-flash`'s while
+  building, so these tables are `gemini-3.5-flash-lite`.
 
 How to read it:
 - *Invented values* = a price, date or discount returned when the input gives none. "Raw" is what the
@@ -143,15 +174,15 @@ How to read it:
 
 ### Cost for a shop (extension)
 
-With the measured average of 638 input and 297 output tokens per offer on `gemini-3.5-flash-lite`
-($0.30 / $2.50 per 1M tokens), one offer costs about **$0.0009**.
-A shop publishing **20 offers a month** costs about **$0.019 per month** (≈ 0.06 TND),
-or $0.056 if the owner regenerates each offer three times. For 1,000 shops: about $19 per month.
+With the measured average of 1,058 input and 290 output tokens per offer (prompt v2) on
+`gemini-3.5-flash-lite` ($0.30 / $2.50 per 1M tokens), one offer costs about **$0.001**.
+A shop publishing **20 offers a month** costs about **$0.02 per month** (≈ 0.06 TND),
+or $0.06 if the owner regenerates each offer three times. For 1,000 shops: about $21 per month.
 With `gemini-3.5-flash` ($1.50 / $9.00) the same offer would cost about 5× more.
 
-Ways to cut it: keep the free tier for small shops; shorten the prompt (it is sent on every call);
-generate the three posts only after the shop owner confirmed the fields; cache identical requests;
-use Flash-Lite for extraction and Flash only for the Derja post.
+Ways to cut it: keep the free tier for small shops; shorten the prompt (it is sent on every call, and
+the Derja guide made it 66 % longer: it could be cached with Gemini context caching); generate the
+three posts only after the shop owner confirmed the fields; cache identical requests.
 
 ## Assumptions
 
@@ -166,9 +197,10 @@ use Flash-Lite for extraction and Flash only for the Derja post.
 
 ## Limits
 
-- **Derja.** The model writes Derja that a Tunisian reader understands but it often drifts toward
-  Modern Standard Arabic. It was not reviewed by several native speakers (the "Derja quality"
-  extension was not done).
+- **Derja.** Prompt v2 removed the formal-Arabic words, but the posts were only checked by a word list
+  and by me, not by 2–3 other native speakers (the full "Derja quality" extension was not done). The
+  model can still pick odd words (in one manual test it wrote "بنزين", petrol, next to "بيتزا") or
+  misspell a shop name: the shop owner's review is the real safety net.
 - **Grounding is literal.** A correct value paraphrased by the model with a wrong quote is removed
   (safe, but the shop owner has to retype it). A price written in words ("b dinar w nos") is accepted
   on the quote, without checking the amount.

@@ -11,7 +11,7 @@ import httpx
 from . import guardrails
 from .schema import LLM_RESPONSE_SCHEMA, GenerateRequest, Offer, Proposal, Texts, Warning
 
-PROMPT_VERSION = os.getenv("PROMPT_VERSION", "extract_v1")
+PROMPT_VERSION = os.getenv("PROMPT_VERSION", "extract_v2")
 PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
@@ -86,6 +86,7 @@ def propose(req: GenerateRequest, llm=None) -> Proposal:
 
     warnings += guardrails.unsupported_numbers(texts, offer, req.text)
     warnings += guardrails.misleading(req.text, texts, offer)
+    warnings += guardrails.derja_style(texts)
     # the model's own flags are kept as hints, never as the only check
     warnings += [Warning(code="model_flag", message=f) for f in raw.get("flags") or []]
 

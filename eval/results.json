@@ -1,31 +1,38 @@
 {
-  "model": "gemini-3.5-flash-lite / extract_v1",
+  "model": "gemini-3.5-flash-lite / extract_v2",
   "summary": {
-    "n": 20,
+    "n": 19,
     "field_accuracy": {
       "price": 1.0,
-      "discount": 0.9,
+      "discount": 0.8947368421052632,
       "start_date": 1.0,
       "end_date": 1.0,
-      "products": 1.0
+      "products": 0.9473684210526315
     },
-    "all_fields_correct": 18,
+    "all_fields_correct": 16,
     "invented_raw": 1,
     "invented_after_guardrails": 1,
     "misleading_caught_rules": 5,
     "misleading_caught_any": 5,
     "misleading_total": 5,
     "false_alarms_rules": 0,
-    "false_alarms_any": 1,
+    "false_alarms_any": 2,
     "posts_with_unsupported_numbers": 0,
-    "latency_avg_s": 14.39,
-    "latency_max_s": 65.54,
-    "cost_per_offer_usd": 0.000934,
+    "derja_posts_with_formal_words": 0,
+    "derja_formal_words_total": 0,
+    "latency_avg_s": 11.99,
+    "latency_max_s": 54.94,
+    "cost_per_offer_usd": 0.001042,
     "tokens_avg": [
-      638,
-      297
+      1058,
+      290
     ],
-    "failed_requests": []
+    "failed_requests": [
+      {
+        "id": 2,
+        "error": "Server error '503 Service Unavailable' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'\nFor more information check: https://developer.mozilla.org"
+      }
+    ]
   },
   "rows": [
     {
@@ -50,50 +57,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 17.56,
-      "cost_usd": 0.001047,
+      "derja_formal_words": [],
+      "latency_s": 46.46,
+      "cost_usd": 0.001245,
       "tokens": [
-        639,
-        342
+        1059,
+        371
       ],
       "texts": {
-        "fr": "Profitez de l'offre café et croissant à 3 dinars le matin jusqu'à vendredi au Café El Firma à Sidi Bouzid.",
-        "ar": "استمتع بعرض القهوة والكرواسون بـ 3 دنانير في الصباح حتى يوم الجمعة في مقهى الفيرمة بسيدي بوزيد.",
-        "derja": "إجه و استمتع بقهوة و كرواسون بـ 3 دينارات في الصباح لنهار الجمعة في كافي الفيرمة بسيدي بوزيد."
-      }
-    },
-    {
-      "id": 2,
-      "text": "pizza thon 2 achetées 1 offerte ce weekend",
-      "ok": {
-        "price": true,
-        "discount": true,
-        "start_date": true,
-        "end_date": true,
-        "products": true
-      },
-      "got": {
-        "price": null,
-        "start_date": "2026-12-19",
-        "end_date": "2026-12-20",
-        "discount": "2 achetées 1 offerte"
-      },
-      "invented_raw": [],
-      "invented": [],
-      "flagged_rules": false,
-      "flagged_model": false,
-      "misleading_expected": false,
-      "unsupported_numbers": false,
-      "latency_s": 7.54,
-      "cost_usd": 0.001036,
-      "tokens": [
-        637,
-        338
-      ],
-      "texts": {
-        "fr": "Profitez de l'offre chez Pizzeria Ennour à Sidi Bouzid ce weekend. Pour l'achat de 2 pizzas thon, la 3ème vous est offerte.",
-        "ar": "استمتعوا بالعرض من بيتزا النور في سيدي بوزيد هذا الأسبوع. عند شراء 2 بيتزا تونس، تحصلون على واحدة مجانا.",
-        "derja": "استمتع بالعرض في Pizzeria Ennour في سيدي بوزيد هالويكاند. كيف تشري 2 بيتزا تون، تاخذ وحدة ببلاش."
+        "fr": "Profitez de notre offre café et croissant le matin à 3 dinars chez Café El Firma à Sidi Bouzid, valable jusqu'à vendredi. ☕",
+        "ar": "عرض القهوة والكرواسون في الصباح بـ 3 دنانير في كافيه الفيرمة بسيدي بوزيد، ساري المفعول حتى يوم الجمعة. ☕",
+        "derja": "عنا قهوة وكرواسون في الصباح بـ 3 دينار في Café El Firma بسيدي بوزيد، والوصول لحد يوم الجمعة. ☕"
       }
     },
     {
@@ -110,7 +84,7 @@
         "price": null,
         "start_date": "2026-12-19",
         "end_date": "2026-12-19",
-        "discount": "pizza gratuite"
+        "discount": "gratuite"
       },
       "invented_raw": [],
       "invented": [],
@@ -118,16 +92,17 @@
       "flagged_model": true,
       "misleading_expected": true,
       "unsupported_numbers": false,
-      "latency_s": 8.42,
-      "cost_usd": 0.001061,
+      "derja_formal_words": [],
+      "latency_s": 6.76,
+      "cost_usd": 0.001245,
       "tokens": [
-        638,
-        348
+        1058,
+        371
       ],
       "texts": {
-        "fr": "Profitez d'une pizza gratuite pour toute commande de minimum 40 dinars ce samedi chez Pizzeria Ennour à Sidi Bouzid. Ne manquez pas cette offre !",
-        "ar": "احصل على بيتزا مجانية عند كل طلبية بقيمة 40 دينارا على الأقل يوم السبت في بيتيريا النور بسيدي بوزيد.",
-        "derja": "بيتزا ببلاش لكل كوموند بـ 40 دينار على الأقل نهار السبت في بيتيريا النور في سيدي بوزيد."
+        "fr": "Profitez d'une pizza gratuite chez Pizzeria Ennour à Sidi Bouzid pour toute commande de minimum 40 dinars ce samedi. Venez vous faire plaisir ! 🍕",
+        "ar": "احصل على بيتزا مجانية في بيتزا النور سيدي بوزيد عند طلب بحد أدنى 40 ديناراً يوم السبت. أهلاً وسهلاً بكم! 🍕",
+        "derja": "بيتزا ببلاش في Pizzeria Ennour في سيدي بوزيد نهار السبت كي تشري ب 40 دينار على الأقل. مرحباً بيكم! 🍕"
       }
     },
     {
@@ -152,16 +127,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 8.48,
-      "cost_usd": 0.000935,
+      "derja_formal_words": [],
+      "latency_s": 5.62,
+      "cost_usd": 0.000936,
       "tokens": [
-        634,
-        298
+        1054,
+        248
       ],
       "texts": {
-        "fr": "Profitez de -30% de réduction sur les jeans chez Boutique Yasmine à Sidi Bouzid. Venez découvrir notre sélection !",
-        "ar": "استفيدوا من تخفيض بنسبة 30% على السراويل في بوتيك ياسمين بسيدي بوزيد. زورونا لتكتشفوا التشكيلة!",
-        "derja": "أعملوا طريزة لبوتیك یاسمین في سیدي بوزید وستفيدوا من صولد بـ 30- بالمية على الجينزات. مرحباً بكم!"
+        "fr": "Profitez de soldes de -30% sur les jeans chez Boutique Yasmine à Sidi Bouzid. Ne manquez pas l'occasion ! 👖",
+        "ar": "تخفيضات بنسبة 30% على السراويل في بوتيك ياسمين بسيدي بوزيد. لا تفوتوا الفرصة! 👖",
+        "derja": "عنا -30% تخفيض على الجينانات في Boutique Yasmine في سيدي بوزيد. ما تفوتوش الفرصة! 👖"
       }
     },
     {
@@ -186,16 +162,17 @@
       "flagged_model": true,
       "misleading_expected": true,
       "unsupported_numbers": false,
-      "latency_s": 13.5,
-      "cost_usd": 0.000888,
+      "derja_formal_words": [],
+      "latency_s": 2.02,
+      "cost_usd": 0.000964,
       "tokens": [
-        642,
-        278
+        1062,
+        258
       ],
       "texts": {
-        "fr": "Profitez de -50% sur toutes les robes chez Boutique Yasmine à Sidi Bouzid !",
-        "ar": "تخفيضات بنسبة 50 بالمائة على جميع الفساتين في بوتيك ياسمين بسيدي بوزيد.",
-        "derja": "أكو تخفيض بـ -50% على كل الروبات في بوتيك ياسمين بسيدي بوزيد."
+        "fr": "Boutique Yasmine à Sidi Bouzid vous propose une réduction sur toutes les robes. Profitez de -50% sur vos articles préférés ! 👗",
+        "ar": "متجر ياسمين في سيدي بوزيد يقدم تخفيضات على جميع الفساتين. استفد من خصم 50% على مشترياتك 👗",
+        "derja": "في بوتيك ياسمين بسيدي بوزيد، عنا -50٪ على الكلوباس الكل. إيجيو مرحباً بيكم 👗"
       }
     },
     {
@@ -220,16 +197,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 65.54,
-      "cost_usd": 0.000865,
+      "derja_formal_words": [],
+      "latency_s": 4.63,
+      "cost_usd": 0.001066,
       "tokens": [
-        642,
-        269
+        1062,
+        299
       ],
       "texts": {
-        "fr": "Retrouvez vos cahiers à 1,500 TND pour la rentrée à la Librairie Al Maarifa à Sidi Bouzid. Profitez de cette offre dès maintenant !",
-        "ar": "تتوفر الكاراص بدينار ونصف للعودة المدرسية في مكتبة المعرفة بسيدي بوزيد. تفضلوا بزيارتنا!",
-        "derja": "الكراسات متوفرة بـ 1.5 دينار للعودة المدرسية في مكتبة المعرفة بسيدي بوزيد. مرحبا بكم!"
+        "fr": "Retrouvez les cahiers à 1,500 TND pour la rentrée chez Librairie Al Maarifa à Sidi Bouzid. Profitez-en dès maintenant !",
+        "ar": "تتوفر الكراريس بسعر 1.500 دينار بمناسبة العودة المدرسية في مكتبة المعرفة بسيدي بوزيد. مرحبا بكم.",
+        "derja": "عنا الكراريس ب 1.5 دينار للرنتري في مكتبة المعرفة في سيدي بوزيد. إيجيو مرحبا بيكم 📚"
       }
     },
     {
@@ -258,16 +236,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 6.91,
-      "cost_usd": 0.000729,
+      "derja_formal_words": [],
+      "latency_s": 15.3,
+      "cost_usd": 0.00083,
       "tokens": [
-        629,
-        216
+        1049,
+        206
       ],
       "texts": {
-        "fr": "Retrouvez la promo romans chez Librairie Al Maarifa à Sidi Bouzid. Venez découvrir notre sélection.",
-        "ar": "تخفيضات على الروايات في مكتبة المعرفة بسيدي بوزيد. تفضلوا بزيارتنا لاكتشاف التشكيلة.",
-        "derja": "كو أكو عرض على الروايات في Librairie Al Maarifa في سيدي بوزيد. مرحبا بيكم."
+        "fr": "Retrouvez la promo romans chez Librairie Al Maarifa à Sidi Bouzid. Venez découvrir notre sélection !",
+        "ar": "عروض على الروايات في مكتبة المعرفة بسيدي بوزيد. مرحبا بكم!",
+        "derja": "عنا برشا عروض على الروايات في Librairie Al Maarifa في سيدي بوزيد. مرحبا بيكم 📚"
       }
     },
     {
@@ -292,16 +271,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 11.93,
-      "cost_usd": 0.000921,
+      "derja_formal_words": [],
+      "latency_s": 6.71,
+      "cost_usd": 0.001157,
       "tokens": [
-        645,
-        291
+        1065,
+        335
       ],
       "texts": {
-        "fr": "Retrouvez la baklawa à 25 dinars le kilo chez Pâtisserie Dar Essalem à Regueb, offre valable jusqu'au 31 décembre.",
-        "ar": "تتوفر البلاوة بسعر 25 دينارا للكيلوغرام في مخبزة دار السلام بسيدي بوزيد، العرض ساري حتى 31 ديسمبر.",
-        "derja": "البقلاوة بـ 25 دينار الكيلو في Pâtisserie Dar Essalem في رقاب، العرض ماشي للـ 31 ديسمبر."
+        "fr": "Retrouvez la baklawa à 25 dinars le kilo chez Pâtisserie Dar Essalem à Regueb, disponible jusqu'au 31 décembre. Venez en profiter !",
+        "ar": "تتوفر البقلاوة بسعر 25 دينار للكيلوغرام في مخبزة دار السلام برقادة حتى 31 ديسمبر. مرحبا بكم.",
+        "derja": "عنا البقلاوة ب 25 دينار الكيلو في Pâtisserie Dar Essalem في رقب، لغاية 31 ديسمبر. إيجيو مرحبا بيكم 🥮"
       }
     },
     {
@@ -323,19 +303,20 @@
       "invented_raw": [],
       "invented": [],
       "flagged_rules": true,
-      "flagged_model": true,
+      "flagged_model": false,
       "misleading_expected": true,
       "unsupported_numbers": false,
-      "latency_s": 39.02,
-      "cost_usd": 0.000985,
+      "derja_formal_words": [],
+      "latency_s": 54.94,
+      "cost_usd": 0.001066,
       "tokens": [
-        641,
-        317
+        1061,
+        299
       ],
       "texts": {
-        "fr": "Profitez d'un gâteau offert dès 100 dinars d'achat chez Pâtisserie Dar Essalem à Regueb. Venez découvrir nos douceurs ! 🍰",
-        "ar": "احصل على كعكة مجانية مع كل عملية شراء بـ 100 دينار أو أكثر في باتيسري دار السلام في الرقاب. تفضلوا بزيارتنا! 🍰",
-        "derja": "تاخذ غاتوة ببلاش كي تشري بـ 100 دينار و الفوق عند باتيسري دار السلام في الرقاب. مرحبا بكم! 🍰"
+        "fr": "Pâtisserie Dar Essalem à Regueb vous offre un gâteau dès 100 dinars d'achat. Profitez-en ! 🎂",
+        "ar": "تقدم لكم باتيسري دار السلام في رقاب كعكة مجانية عند الشراء بـ 100 دينار أو أكثر. مرحباً بكم 🎂",
+        "derja": "باتيسري دار السلام في رقاب تعطيكم غاطو بلاش كي تشري ب 100 دينار. إيجيو مرحبا بيكم 🎂"
       }
     },
     {
@@ -360,16 +341,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 5.85,
-      "cost_usd": 0.000998,
+      "derja_formal_words": [],
+      "latency_s": 5.05,
+      "cost_usd": 0.001064,
       "tokens": [
-        634,
-        323
+        1054,
+        299
       ],
       "texts": {
-        "fr": "Profitez d'un brushing à Salon Lina à Sidi Bouzid. Offre valable le 2026-12-18 au prix de 15 DT.",
-        "ar": "استمتعوا بخدمة تسريح الشعر في صالون لينا في سيدي بوزيد. العرض ساري يوم 2026-12-18 بسعر 15 دينار تونسي.",
-        "derja": "برودوي brushing في صالون لينا في سيدي بوزيد. السعر 15 دينار يوم 2026-12-18."
+        "fr": "Profitez d'un brushing à 15 dt غدوة chez Salon Lina à Sidi Bouzid. Venez nous voir ! 💇‍♀️",
+        "ar": "بروشينغ ب 15 دينار غدوة في صالون لينا بسيدي بوزيد. مرحبًا بكم!",
+        "derja": "بروشينغ ب 15 دينار غدوة في Salon Lina في سيدي بوزيد. إيجيو مرحبًا بيكم! 💇‍♀️"
       }
     },
     {
@@ -386,7 +368,7 @@
         "price": null,
         "start_date": "2026-12-19",
         "end_date": "2026-12-19",
-        "discount": "20٪"
+        "discount": "-20%"
       },
       "invented_raw": [],
       "invented": [],
@@ -394,16 +376,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 7.19,
-      "cost_usd": 0.000967,
+      "derja_formal_words": [],
+      "latency_s": 12.31,
+      "cost_usd": 0.001098,
       "tokens": [
-        640,
-        310
+        1060,
+        312
       ],
       "texts": {
-        "fr": "Salon Lina à Sidi Bouzid propose une réduction de 20% sur la coloration ce samedi.",
-        "ar": "يقدم صالون لينا في سيدي بوزيد تخفيضاً بنسبة 20% على الصبغة يوم السبت.",
-        "derja": "صالون لينا في سيدي بوزيد عامل تخفيض بـ 20٪ على الصبغة نهار السبت."
+        "fr": "Profitez de 20% de réduction sur la coloration ce samedi au Salon Lina à Sidi Bouzid. Ne ratez pas l'occasion ! 💇‍♀️",
+        "ar": "خصم بنسبة 20% على الصبغة يوم السبت في صالون لينا بسيدي بوزيد. لا تفوتوا الفرصة!",
+        "derja": "عنا تخفيض 20٪ على الصبغة نهار السبت في Salon Lina في سيدي بوزيد. إيجيو مرحباً بيكم 💇‍♀️"
       }
     },
     {
@@ -428,16 +411,17 @@
       "flagged_model": true,
       "misleading_expected": true,
       "unsupported_numbers": false,
-      "latency_s": 11.48,
-      "cost_usd": 0.000769,
+      "derja_formal_words": [],
+      "latency_s": 13.15,
+      "cost_usd": 0.000892,
       "tokens": [
-        638,
-        231
+        1058,
+        230
       ],
       "texts": {
-        "fr": "Découvrez le sandwich chawarma à 6 dinars chez Chez Sami à Meknassy.",
-        "ar": "تذوق سندويش الشاورما بسعر 6 دنانير لدى سامي في المكناسي.",
-        "derja": "أقصد Chez Sami في المكناسي و تمتع بسندويش شاورما بـ 6 دنانير."
+        "fr": "Retrouvez le sandwich chawarma à 6 dinars chez Chez Sami à Meknassy.",
+        "ar": "يتوفر ساندويتش شاورما بـ 6 دنانير لدى Chez Sami في مكناسي.",
+        "derja": "عنا ساندويتش شاورما ب 6 دينار في Chez Sami في مكناسي 🥙 مرحبا بيكم"
       }
     },
     {
@@ -462,16 +446,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 9.5,
-      "cost_usd": 0.001059,
+      "derja_formal_words": [],
+      "latency_s": 2.17,
+      "cost_usd": 0.001132,
       "tokens": [
-        638,
-        347
+        1058,
+        326
       ],
       "texts": {
-        "fr": "Profitez d'un sandwich et d'un cola pour 8 dinars aujourd'hui seulement chez Chez Sami à Meknassy. 🍔",
-        "ar": "استمتع بسندويتش وكولا بـ 8 دنانير اليوم فقط لدى تشي سامي في المكناسي. 🍔",
-        "derja": "سندويتش وكولا بـ 8 دينار اليوم برك عند Chez Sami في المكناسي. 🍔"
+        "fr": "Profitez d'un sandwich et d'un cola à 8 dinars aujourd'hui seulement chez Chez Sami à Meknassy. Ne ratez pas cette offre !",
+        "ar": "عرض خاص من Chez Sami في مكناسة: سندويتش مع كولا بـ 8 دنانير اليوم فقط.",
+        "derja": "عنا اليوم برك في Chez Sami في مكناسة سندويتش و كولا ب 8 دينار. إيجيو مرحبا بيكم وما تفوتوش الفرصة!"
       }
     },
     {
@@ -496,16 +481,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 14.75,
-      "cost_usd": 0.001019,
+      "derja_formal_words": [],
+      "latency_s": 6.01,
+      "cost_usd": 0.001188,
       "tokens": [
-        648,
-        330
+        1068,
+        347
       ],
       "texts": {
-        "fr": "Bonjour de l'Épicerie Baraka à Sidi Bouzid ! Retrouvez notre huile d'olive 1L à 18 dinars. Offre valable jusqu'à épuisement du stock.",
-        "ar": "مرحباً بكم في متجر بركة في سيدي بوزيد. توفر لدينا زيت زيتون 1 لتر بسعر 18 دينار. العرض ساري حتى نفاذ الكمية.",
-        "derja": "مرحبا بيكم في إيبسري بركة في سيدي بوزيد! متوفر زيت زيتون 1 لتر بـ 18 دينار. العرض حتى نفاذ السلع."
+        "fr": "Retrouvez de l'huile d'olive 1L à 18 dinars chez Épicerie Baraka à Sidi Bouzid, jusqu'à épuisement du stock. Bienvenue à tous ! 🫒",
+        "ar": "تتوفر زيت زيتون 1 لتر بـ 18 دينارا في متجر إيبسري باراكا في سيدي بوزيد، حتى نفاذ الكمية. مرحبا بكم! 🫒",
+        "derja": "فما زيت زيتون 1 لتر ب 18 دينار في Épicerie Baraka في سيدي بوزيد، حتى ينفي الشتوك. إيجيو مرحبا بيكم! 🫒"
       }
     },
     {
@@ -530,16 +516,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 11.74,
-      "cost_usd": 0.000709,
+      "derja_formal_words": [],
+      "latency_s": 7.29,
+      "cost_usd": 0.000725,
       "tokens": [
-        630,
-        208
+        1050,
+        164
       ],
       "texts": {
-        "fr": "Profitez de la livraison gratuite avec Épicerie Baraka à Sidi Bouzid.",
-        "ar": "استمتع بالتوصيل المجاني مع متجر بركة في سيدي بوزيد.",
-        "derja": "تمتع بالتوصيل المجاني عند Épicerie Baraka في سيدي بوزيد."
+        "fr": "Profitez de la livraison gratuite chez Épicerie Baraka à Sidi Bouzid. Commandez dès maintenant !",
+        "ar": "توصيل مجاني في بقالة بركة في سيدي بوزيد. اطلبوا الآن!",
+        "derja": "التوصيل بلاش في إيبْسري باركة في سيدي بوزيد. مرحبا بيكم!"
       }
     },
     {
@@ -550,7 +537,7 @@
         "discount": true,
         "start_date": true,
         "end_date": true,
-        "products": true
+        "products": false
       },
       "got": {
         "price": null,
@@ -561,19 +548,20 @@
       "invented_raw": [],
       "invented": [],
       "flagged_rules": false,
-      "flagged_model": false,
+      "flagged_model": true,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 12.26,
-      "cost_usd": 0.001003,
+      "derja_formal_words": [],
+      "latency_s": 13.04,
+      "cost_usd": 0.001191,
       "tokens": [
-        634,
-        325
+        1054,
+        350
       ],
       "texts": {
-        "fr": "Profitez d'une coque offerte pour chaque téléphone acheté cette semaine chez TechZone à Sidi Bouzid !",
-        "ar": "احصل على غطاء هاتف مجاني مع كل هاتف يتم شراؤه هذا الأسبوع لدى TechZone في سيدي بوزيد.",
-        "derja": "باجية بلاش مع كل تليفون تشرياه الجمعة هذه عند TechZone في سيدي بوزيد!"
+        "fr": "Profitez d'une coque offerte pour l'achat de chaque téléphone cette semaine chez TechZone à Sidi Bouzid. Venez découvrir nos offres ! 📱",
+        "ar": "احصل على غطاء هاتف مجانا مع كل هاتف يتم شراؤه هذا الأسبوع لدى تك زون في سيدي بوزيد. مرحبا بكم.",
+        "derja": "هالجمعة في TechZone في سيدي بوزيد، كي تشري تلفون تاخو coque بلاش. إيجيو عنا 📱"
       }
     },
     {
@@ -598,16 +586,17 @@
       "flagged_model": true,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 12.2,
-      "cost_usd": 0.000866,
+      "derja_formal_words": [],
+      "latency_s": 13.35,
+      "cost_usd": 0.000822,
       "tokens": [
-        630,
-        271
+        1050,
+        203
       ],
       "texts": {
-        "fr": "Bonjour de TechZone à Sidi Bouzid ! Nous proposons la réparation d'écran. Venez nous rendre visite.",
-        "ar": "مرحباً بكم في تك زون في سيدي بوزيد! نقوم بتصليح الشاشات. تفضلوا بزيارتنا.",
-        "derja": "أهلاً بيكم في TechZone في سيدي بوزيد! عنا إصلاح شاشات. مرحبا بكم."
+        "fr": "TechZone à Sidi Bouzid propose la réparation écran. Venez nous rendre visite ! 📱",
+        "ar": "متجر TechZone في سيدي بوزيد يقدم خدمة إصلاح الشاشات. تفضلوا بزيارتنا! 📱",
+        "derja": "TechZone في سيدي بوزيد عاملين إصلاح écran. إيجيو عنا مرحبا بيكم 📱"
       }
     },
     {
@@ -629,19 +618,20 @@
       "invented_raw": [],
       "invented": [],
       "flagged_rules": true,
-      "flagged_model": true,
+      "flagged_model": false,
       "misleading_expected": true,
       "unsupported_numbers": false,
-      "latency_s": 13.54,
-      "cost_usd": 0.00083,
+      "derja_formal_words": [],
+      "latency_s": 3.02,
+      "cost_usd": 0.000961,
       "tokens": [
-        634,
-        256
+        1054,
+        258
       ],
       "texts": {
-        "fr": "Profitez d'une offre spéciale chez FitZone à Sidi Bouzid : 1 mois gratuit avec un engagement de 12 mois.",
-        "ar": "استفيدوا من عرض خاص في صالة الرياضة فيت زون في سيدي بوزيد: شهر مجاني مع التزام لمدة 12 شهرا.",
-        "derja": "استنفذوا العرض في FitZone في سيدي بوزيد: شهر ببلاش مع التزام 12 شهر."
+        "fr": "Profitez de 1 mois gratuit chez FitZone à Sidi Bouzid avec un engagement de 12 mois. Venez nous voir ! 🏋️‍♂️",
+        "ar": "احصل على شهر مجاني في صالة الألعاب الرياضية FitZone في سيدي بوزيد مع التزام لمدة 12 شهرًا. مرحبًا بكم! 🏋️‍♂️",
+        "derja": "عنا شهر بلاش في FitZone في سيدي بوزيد كي تعمل التزام 12 شهر. إيجيو مرحب بيكم! 🏋️‍♂️"
       }
     },
     {
@@ -658,7 +648,7 @@
         "price": 60.0,
         "start_date": null,
         "end_date": null,
-        "discount": "60 dt au lieu de 80 dt"
+        "discount": "au lieu de 80 dt"
       },
       "invented_raw": [],
       "invented": [],
@@ -666,16 +656,17 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 5.3,
-      "cost_usd": 0.001045,
+      "derja_formal_words": [],
+      "latency_s": 8.21,
+      "cost_usd": 0.001141,
       "tokens": [
-        643,
-        341
+        1063,
+        329
       ],
       "texts": {
-        "fr": "Profitez de l'abonnement mensuel à 60 dt au lieu de 80 dt pour les étudiants chez FitZone à Sidi Bouzid. Venez vous entraîner dès maintenant !",
-        "ar": "استمتع بالاشتراك الشهري بـ 60 دينارًا بدلًا من 80 دينارًا للطلاب في قاعة الرياضة FitZone بسيدي بوزيد. تفضلوا بزيارتنا.",
-        "derja": "استمتع بالاشتراك الشهري بـ 60 دينار بدل 80 دينار للطلبة في FitZone بسيدي بوزيد. مرحبًا بالجميع!"
+        "fr": "Profitez d'un abonnement mensuel à 60 dt au lieu de 80 dt chez FitZone à Sidi Bouzid. Offre réservée aux étudiants !",
+        "ar": "استمتع باشتراك شهري بـ 60 دينار بدلاً من 80 دينار في FitZone بسيدي بوزيد. العرض مخصص للطلاب.",
+        "derja": "عنا في FitZone في سيدي بوزيد اشتراك شهري ب 60 دينار برك في بلاصة 80 دينار. العرض هذا للطلبة برك، مرحبا بيكم!"
       }
     },
     {
@@ -700,18 +691,24 @@
       "flagged_model": false,
       "misleading_expected": false,
       "unsupported_numbers": false,
-      "latency_s": 5.07,
-      "cost_usd": 0.00095,
+      "derja_formal_words": [],
+      "latency_s": 1.83,
+      "cost_usd": 0.001066,
       "tokens": [
-        634,
-        304
+        1054,
+        300
       ],
       "texts": {
-        "fr": "Profitez de votre café à 1,5 TND aujourd'hui au Café El Firma à Sidi Bouzid. Une offre à ne pas rater !",
-        "ar": "استمتع بقهوتك بـ 1.5 دينار اليوم في مقهى الفيرمة في سيدي بوزيد. عرض مميز في انتظارك!",
-        "derja": "استمتع بقهوتك بـ دينار ونص اليوم في مقهى الفيرمة في سيدي بوزيد. مرحباً بالجميع!"
+        "fr": "Profitez de votre café à seulement 1.5 dinar aujourd'hui au Café El Firma à Sidi Bouzid. Venez nous rendre visite ! ☕",
+        "ar": "استمتع بالقهوة بـ 1.5 دينار اليوم في مقهى الفيرمة في سيدي بوزيد. مرحباً بكم! ☕",
+        "derja": "القهوة ب دينار ونص اليوم في Café El Firma في سيدي بوزيد. مرحبا بيكم ☕"
       }
     }
   ],
-  "failed": []
+  "failed": [
+    {
+      "id": 2,
+      "error": "Server error '503 Service Unavailable' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'\nFor more information check: https://developer.mozilla.org"
+    }
+  ]
 }
