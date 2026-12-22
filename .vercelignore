@@ -1,0 +1,9 @@
+.venv/
+.env
+.piptmp/
+data/
+docs/
+tests/
+eval/*.json
+eval/run.log
+__pycache__/

@@ -9,7 +9,9 @@ from datetime import datetime, timezone
 
 # relative paths are resolved from the project folder, not from wherever the server was started
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.getenv("DB_PATH", "data/copilot.db")
+# shortcut: on Vercel only /tmp is writable and it is wiped between cold starts, so the demo's history
+# is temporary there; a hosted database (Postgres) is the upgrade for real use.
+DB_PATH = os.getenv("DB_PATH", "/tmp/copilot.db" if os.getenv("VERCEL") else "data/copilot.db")
 if DB_PATH != ":memory:" and not os.path.isabs(DB_PATH):
     DB_PATH = os.path.join(_ROOT, DB_PATH)
 

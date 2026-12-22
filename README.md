@@ -40,6 +40,10 @@ copy .env.example .env        # then paste a free Gemini key: https://aistudio.g
 
 Open http://127.0.0.1:8000.
 
+**Live demo:** https://bymap-offer-copilot.vercel.app (Vercel, FastAPI as one serverless function,
+`api/index.py`). On Vercel the SQLite file lives in `/tmp`, so the history is temporary there, and the
+demo runs on my free Gemini quota: if it says "Modèle indisponible", the daily quota is used up.
+
 ```powershell
 .venv\Scripts\python -m pytest -q          # offline tests, fake model, no key needed
 .venv\Scripts\python -m eval.run_eval      # real evaluation, 20 requests, writes eval/results.md
