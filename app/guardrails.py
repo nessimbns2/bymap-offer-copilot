@@ -144,7 +144,8 @@ PURCHASE_REQUIRED = [r"\bengagement\b", r"\bobligatoire\b", r"\bminimum\b", r"\b
 # words that state the buying condition next to "free"
 BUY_WORDS = [r"\bachat", r"\bachet", r"\bcommande", r"\bminimum\b", r"\bbuy\b", r"\bpurchase", r"\border\b",
              r"\bpour \d+", r"\bavec\b", r"\bengagement\b", r"\bdes \d+", r"\ba partir de\b",
-             r"شراء", r"شتري", r"اشري", r"تشري", r"شريت", r"طلب", r"كوموند", r"\bcommande\b", r"مع", r"كي ", r"عند",
+             # Arabic roots, after normalize() strips hamza: شرا (شراء، شراؤه), شتر (اشتر، اشتري، يشتري، شتريت)
+             r"شرا", r"شتر", r"اشري", r"تشري", r"شريت", r"طلب", r"كوموند", r"\bcommande\b", r"مع", r"كي ", r"عند",
              r"\btechri\b", r"\bachri\b", r"\bm3a\b"]
 
 

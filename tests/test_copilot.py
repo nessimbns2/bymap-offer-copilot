@@ -163,3 +163,17 @@ def test_natural_derja_not_flagged():
 def test_hadha_after_noun_is_derja_before_noun_is_formal():
     assert guardrails.msa_words_in_derja("العرض هذا للطلبة برك") == []
     assert guardrails.msa_words_in_derja("هذا الويكاند بيتزا تون") == ["هذا"]
+
+
+def test_arabic_imperative_buy_counts_as_purchase_condition():
+    # regression: "اشتر" (imperative, no final ي) was not recognised, so this clear 2+1 post was flagged
+    ar = "اشتر 2 واحصل على 1 مجاناً هذا الويكند"
+    w = guardrails.misleading("pizza thon 2 achetées 1 offerte ce weekend",
+                              Texts(fr="", ar=ar, derja=""), Offer(title="x", discount="2+1"))
+    assert w == []
+
+
+def test_arabic_passive_purchase_counts_as_condition():
+    ar = "احصل على غطاء هاتف مجانا مع كل هاتف يتم شراؤه هذا الأسبوع"
+    assert guardrails.misleading("coque offerte avec chaque téléphone acheté",
+                                 Texts(fr="", ar=ar, derja=""), Offer(title="x", discount="coque offerte")) == []

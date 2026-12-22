@@ -158,6 +158,9 @@ Model: `gemini-3.5-flash-lite / extract_v2` · 19 requests scored · 1 failed (n
 - #15 "livraison gratuite": the model did not treat free delivery as a discount. Debatable, counted as an
   error. In v2 the Derja post also misspelled the shop name ("إيبْسري باركة" for Épicerie Baraka).
 - #16: the product "coque" was not extracted as a product (only mentioned in the post).
+- Found while testing the screen by hand: the post "اشتر 2 واحصل على 1 مجاناً" was flagged as "free
+  without the purchase condition" because the rule knew "اشتري" but not the imperative "اشتر" (nor
+  "شراؤه"). Fixed by matching the Arabic roots (شتر، شرا) and kept as regression tests.
 - False alarms come only from the model's own flags (e.g. "pas chère" in #17), never from the rules.
 - In v1, the Arabic post of #2 said "هذا الأسبوع" (this week) instead of the weekend and "بيتزا تونس"
   (Tunisia pizza) instead of tuna pizza (تونة). The Arabic (MSA) post is not measured by any metric.
